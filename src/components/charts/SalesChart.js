@@ -12,8 +12,16 @@ import { Card, CardContent } from "@/components/ui/card"
 import useSWR from "swr"
 import { fetcher } from "@/lib/api"
 
-export default function SalesChart() {
-  const { data } = useSWR("/api/dashboard/sales", fetcher)
+export default function SalesChart({ dateRange }) {
+  const from = dateRange?.from?.toISOString().split("T")[0]
+  const to = dateRange?.to?.toISOString().split("T")[0]
+
+  const { data } = useSWR(
+    from && to
+      ? `/api/dashboard/sales?from=${from}&to=${to}`
+      : "/api/dashboard/sales",
+    fetcher
+  )
 
   if (!data) return null
 

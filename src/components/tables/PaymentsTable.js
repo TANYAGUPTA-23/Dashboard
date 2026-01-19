@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import useSWR from "swr"
-import { fetcher } from "@/lib/api"
+import { useState } from "react";
+import useSWR from "swr";
+import { fetcher } from "@/lib/api";
 
 import {
   Table,
@@ -11,26 +11,31 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-import {
-  ArrowUpDown,
-  MoreHorizontal,
-  ChevronDown,
-} from "lucide-react"
+import { ArrowUpDown, MoreHorizontal, ChevronDown } from "lucide-react";
 
-export default function PaymentsTable() {
-  const { data } = useSWR("/api/dashboard/payments", fetcher)
-  const [search, setSearch] = useState("")
+export default function PaymentsTable({ dateRange }) {
+  const from = dateRange?.from?.toISOString().split("T")[0];
+  const to = dateRange?.to?.toISOString().split("T")[0];
 
-  if (!data) return null
+  const { data } = useSWR(
+    from && to
+      ? `/api/dashboard/payments?from=${from}&to=${to}`
+      : "/api/dashboard/payments",
+    fetcher,
+  );
+
+  const [search, setSearch] = useState("");
+
+  if (!data) return null;
 
   const filtered = data.filter((p) =>
-    p.email.toLowerCase().includes(search.toLowerCase())
-  )
+    p.email.toLowerCase().includes(search.toLowerCase()),
+  );
 
   return (
     <Card>
@@ -44,10 +49,7 @@ export default function PaymentsTable() {
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            className="flex items-center gap-1"
-          >
+          <Button variant="outline" className="flex items-center gap-1">
             Columns
             <ChevronDown className="h-4 w-4" />
           </Button>
@@ -112,5 +114,5 @@ export default function PaymentsTable() {
         </Table>
       </CardContent>
     </Card>
-  )
+  );
 }

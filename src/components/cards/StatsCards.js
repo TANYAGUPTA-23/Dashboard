@@ -21,8 +21,20 @@ const ordersTrend = [22, 28, 24, 30, 26];
 const revenueTrend = [60, 63, 67, 70, 74];
 
 /* ------------------ Main Component ------------------ */
-export default function StatsCards() {
-  const { data } = useSWR("/api/dashboard/metrics", fetcher);
+export default function StatsCards({ dateRange }) {
+  console.log("StatsCards → dateRange:", dateRange);
+  const from = dateRange?.from?.toISOString().split("T")[0];
+  const to = dateRange?.to?.toISOString().split("T")[0];
+
+  console.log("FROM:", from);
+  console.log("TO:", to);
+
+  const { data } = useSWR(
+    from && to
+      ? `/api/dashboard/metrics?from=${from}&to=${to}`
+      : "/api/dashboard/metrics",
+    fetcher,
+  );
 
   if (!data) return null;
 
@@ -34,38 +46,40 @@ export default function StatsCards() {
         <StatCard
           title="New Subscriptions"
           icon={<Users className="h-4 w-4" />}
-          value={data.subscriptions}
-          info="Since last week"
-          change="+15.54%"
-          color="orange"
+          value={data.values.subscriptions}
+          info="Since last period"
+          change={data.isFiltered ? data.growth.subscriptions : null}
           sparkline={<Sparkline data={subscriptionTrend} color="#f97316" />}
         />
 
         <StatCard
           title="New Orders"
           icon={<Package className="h-4 w-4" />}
-          value={data.orders}
-          info="Since last week"
-          change="-40.2%"
-          negative
-          color="teal"
+          value={data.values.orders}
+          info="Since last period"
+          change={data.isFiltered ? data.growth.orders : null}
+          negative={data.growth?.orders < 0}
           sparkline={<Sparkline data={ordersTrend} color="#14b8a6" />}
         />
 
         <StatCard
           title="Avg Order Revenue"
           icon={<CreditCard className="h-4 w-4" />}
-          value={data.avgRevenue}
-          info="Since last week"
-          change="+10.8%"
-          color="indigo"
+          value={data.values.avgRevenue}
+          info="Since last period"
+          change={data.isFiltered ? data.growth.avgRevenue : null}
           sparkline={<Sparkline data={revenueTrend} color="#6366f1" />}
         />
       </div>
 
       {/*  RIGHT → 1 COLUMN → TOTAL REVENUE */}
       <div className="lg:col-span-1">
-        <TotalRevenueCard value={data.totalRevenue} />
+        {/*  RIGHT → 1 COLUMN → TOTAL REVENUE */}
+        <TotalRevenueCard
+          value={data.totalRevenue}
+          growth={data.growth?.totalRevenue}
+          isFiltered={data.isFiltered}
+        />
       </div>
     </div>
   );
@@ -105,11 +119,12 @@ function StatCard({ title, icon, value, info, change, negative, sparkline }) {
               negative ? "text-orange-600" : "text-emerald-500"
             }`}
           >
-            {change}
-            {negative ? (
-              <ArrowDownRight className="h-4 w-4" />
-            ) : (
-              <ArrowUpRight className="h-4 w-4" />
+            {change !== null && (
+              <>
+                {change > 0 ? "+" : ""}
+                {change.toFixed(1)}%
+                {change < 0 ? <ArrowDownRight /> : <ArrowUpRight />}
+              </>
             )}
           </div>
         </div>
@@ -119,7 +134,7 @@ function StatCard({ title, icon, value, info, change, negative, sparkline }) {
 }
 
 /* ------------------ Total Revenue Card ------------------ */
-function TotalRevenueCard({ value }) {
+function TotalRevenueCard({ value, growth, isFiltered }) {
   return (
     <Card className="lg:col-span-2">
       <CardContent className="p-6">
@@ -132,9 +147,31 @@ function TotalRevenueCard({ value }) {
 
         <div className="mt-4">
           <h2 className="text-4xl font-bold">${value}</h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            +20.1% from last month
-          </p>
+
+          {/* 👉 SHOW ONLY WHEN DATE RANGE IS SELECTED */}
+          {isFiltered && growth !== null && (
+            <p
+              className={`text-xs mt-1 flex items-center gap-1 ${
+                growth < 0 ? "text-red-500" : "text-emerald-500"
+              }`}
+            >
+              {growth > 0 ? "+" : ""}
+              {growth.toFixed(1)}%
+              {growth < 0 ? (
+                <ArrowDownRight className="h-4 w-4" />
+              ) : (
+                <ArrowUpRight className="h-4 w-4" />
+              )}
+              <span className="text-muted-foreground">from last period</span>
+            </p>
+          )}
+
+          {/* 👉 DEFAULT (NO FILTER) */}
+          {!isFiltered && (
+            <p className="text-xs text-muted-foreground mt-1">
+              All-time total revenue
+            </p>
+          )}
         </div>
 
         <div className="mt-6">

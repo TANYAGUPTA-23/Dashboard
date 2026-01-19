@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -18,9 +17,7 @@ import {
   Calendar as CalendarIcon,
 } from "lucide-react"
 
-export default function DashboardHeader() {
-  const [date, setDate] = useState(null)
-
+export default function DashboardHeader({ dateRange, setDateRange }) {
   return (
     <div className="flex flex-col gap-3">
       {/* Top Row */}
@@ -43,9 +40,9 @@ export default function DashboardHeader() {
 
             <PopoverContent className="w-auto p-0" align="end">
               <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
+                mode="range"
+                selected={dateRange}
+                onSelect={setDateRange}
                 initialFocus
               />
             </PopoverContent>
@@ -54,10 +51,8 @@ export default function DashboardHeader() {
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex w-fit  rounded-lg bg-muted p-1">
-        <Tab active icon={LayoutDashboard}>
-          Overview
-        </Tab>
+      <div className="inline-flex w-fit rounded-lg bg-muted p-1">
+        <Tab active icon={LayoutDashboard}>Overview</Tab>
         <Tab icon={BarChart3}>Analytics</Tab>
         <Tab icon={FileText}>Reports</Tab>
         <Tab icon={Bell}>Notifications</Tab>
